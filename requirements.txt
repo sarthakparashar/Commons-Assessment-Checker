@@ -1,0 +1,22 @@
+# Commons Assessment Checker - requirements
+#
+# ============================================================
+# TO USE THE TOOL: NO PYTHON, NO INSTALL, NOTHING TO SET UP.
+# ============================================================
+# Commons_VI_FI_QI_finder.html is a single, self-contained HTML file.
+# Just open it in any modern web browser (Chrome, Firefox, Edge, Safari).
+# You can double-click the file, or drag it into a browser tab.
+# The only real requirement is an internet connection, because it queries
+# the public Wikimedia Commons API. There is no server and no build step.
+#
+# ------------------------------------------------------------
+# OPTIONAL: running the automated tests (test_assessment.py)
+# ------------------------------------------------------------
+# This is only for developers who want to re-check the detection logic.
+# It needs Python 3.6 or newer, standard library only (no pip packages),
+# which is why this file lists no packages.
+#
+#   Command:  python3 test_assessment.py
+#
+# If you do not have Python, you can ignore this. It is not needed to
+# use the tool.

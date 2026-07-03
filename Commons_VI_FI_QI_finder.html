@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commons Quality Checker | Suyash Dwivedi</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="A stunning tool to discover Quality Images, Featured Pictures, and Valued Media from Wikimedia Commons categories.">
+    <meta name="keywords" content="Wikimedia Commons, Quality Images, Featured Pictures, Valued Images, Wiki Tools, MediaWiki">
+    <meta name="author" content="Suyash Dwivedi">
+    <link rel="canonical" href="https://suyashdwivedi.github.io/Wiki_Tools/Commons_VI_FI_QI_finder.html">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Commons Quality Checker">
+    <meta property="og:description" content="Discover Quality Images, Featured Pictures, and Valued Media from Wikimedia Commons categories.">
+    <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png">
+    <meta property="og:url" content="https://suyashdwivedi.github.io/Wiki_Tools/Commons_VI_FI_QI_finder.html">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Commons Quality Checker">
+    <meta name="twitter:description" content="Discover Quality Images, Featured Pictures, and Valued Media from Wikimedia Commons categories.">
+    <meta name="twitter:image" content="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png">
+    
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GC8PGC89NB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-GC8PGC89NB');
+    </script>
+    
+    <!-- Counter Script -->
+    <script src="https://cdn.counter.dev/script.js"
+        data-id="cc7a036d-a904-4d76-bcac-37ea4196c014"
+        data-utcoffset="6">
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-start: #0f2027;
+            --bg-gradient-mid: #203a43;
+            --bg-gradient-end: #2c5364;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #667eea;
+            --accent-hover: #764ba2;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-hover: 0 15px 50px rgba(102, 126, 234, 0.3);
+        }
+
+        body.dark-mode {
+            --bg-gradient-start: #000000;
+            --bg-gradient-mid: #0a0a0a;
+            --bg-gradient-end: #1a1a1a;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --header-bg: linear-gradient(135deg, #434343 0%, #000000 100%);
+            --accent-color: #bb86fc;
+            --accent-hover: #985eff;
+            --shadow: 0 10px 40px rgba(0,0,0,0.5);
+            --shadow-hover: 0 15px 50px rgba(187, 134, 252, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Let the main content grow so the footer is always pushed to the bottom. */
+        .container {
+            flex: 1 0 auto;
+        }
+        footer {
+            margin-top: auto;
+        }
+
+        header {
+            background: var(--header-bg);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            height: 80px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+            color: white;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .header-text small {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .assessment-logos {
+            display: flex;
+            gap: 10px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .assessment-logos img {
+            width: 35px;
+            height: 35px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .assessment-logos img:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        #night-mode-btn, #sound-btn, #about-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        #night-mode-btn:hover, #sound-btn:hover, #about-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Stop button: small, round, red */
+        #stop-btn {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(229,57,53,0.4);
+        }
+        #stop-btn:hover {
+            background: #c62828;
+            transform: translateY(-2px);
+        }
+
+        /* About panel */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+        .modal-box {
+            background: var(--card-bg);
+            color: var(--text-color);
+            max-width: 680px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 35px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative;
+            line-height: 1.6;
+        }
+        .modal-box h2 { color: var(--accent-color); margin-bottom: 15px; }
+        .modal-box h3 { color: var(--accent-color); margin: 22px 0 8px; font-size: 1.1rem; }
+        .modal-box p { margin-bottom: 10px; }
+        .modal-box ul { margin: 0 0 10px 20px; }
+        .modal-box li { margin-bottom: 6px; }
+        .modal-box a { color: var(--accent-color); font-weight: 600; text-decoration: none; }
+        .modal-box a:hover { text-decoration: underline; }
+        .modal-close {
+            position: absolute; top: 14px; right: 18px;
+            background: none; border: none; font-size: 1.8rem; line-height: 1;
+            cursor: pointer; color: var(--text-color); opacity: 0.6;
+        }
+        .modal-close:hover { opacity: 1; }
+        .about-table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 0.9rem; }
+        .about-table th, .about-table td { text-align: left; padding: 7px 10px; border: 1px solid rgba(128,128,128,0.25); }
+        .about-table th { background: rgba(128,128,128,0.12); }
+        .about-foot { margin-top: 22px; font-size: 0.85rem; opacity: 0.7; }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        .search-area {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 50px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-area:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        .search-area h2 {
+            color: var(--accent-color);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 300px;
+            max-width: 600px;
+            padding: 15px 25px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50px;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        select#depth-select {
+            padding: 15px 25px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50px;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        select#depth-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        button#search-btn {
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button#search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button#search-btn:active {
+            transform: translateY(-1px);
+        }
+
+        #status {
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            min-height: 30px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .image-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .image-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .thumb-container {
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        body.dark-mode .thumb-container {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+        }
+
+        .thumb-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.1) 100%);
+            pointer-events: none;
+        }
+
+        .thumb-container img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover .thumb-container img {
+            transform: scale(1.05);
+        }
+
+        .info-pane {
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        .file-title {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: var(--text-color);
+            min-height: 42px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .assessment-icons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .assessment-icons img {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            padding: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .assessment-icons img:hover {
+            transform: scale(1.15) rotate(10deg);
+        }
+
+        .meta-data {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px solid rgba(102, 126, 234, 0.1);
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        .meta-data a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .meta-data a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        .nav-btn {
+            position: fixed;
+            right: 30px;
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        #go-top { bottom: 100px; }
+        #go-bottom { bottom: 30px; }
+
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            font-size: 0.95rem;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+        }
+
+        footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: white;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px;
+            }
+            .header-left { flex-direction: column; text-align: center; gap: 10px; }
+            .header-text h1 { font-size: 1.4rem; }
+            .header-text small { font-size: 0.82rem; }
+            .header-right { flex-wrap: wrap; justify-content: center; gap: 10px; }
+            #about-btn, #sound-btn, #night-mode-btn { padding: 8px 14px; font-size: 0.85rem; }
+
+            .container { margin: 20px auto; padding: 0 15px; }
+            .search-area { padding: 24px 18px; }
+            .search-area h2 { font-size: 1.25rem; }
+            .search-container { flex-direction: column; }
+            .input-wrap { width: 100%; min-width: 0; }
+            input[type="text"] { width: 100%; min-width: 0; }
+            select#depth-select, #search-btn, #stop-btn, #sort-select { width: 100%; }
+
+            .type-filter { gap: 12px; justify-content: flex-start; }
+            .type-filter .tf-sep { display: none; }
+
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 16px;
+            }
+
+            .modal-overlay { padding: 20px 12px; }
+            .modal-box { padding: 24px 20px; }
+            .modal-box h2 { font-size: 1.3rem; }
+            .about-table { font-size: 0.82rem; }
+            .about-table th, .about-table td { padding: 6px 7px; word-break: break-word; }
+
+            .nav-btn { width: 44px; height: 44px; font-size: 20px; right: 16px; }
+        }
+
+        @media (max-width: 430px) {
+            .assessment-logos img { width: 28px; height: 28px; }
+            .results-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .sum-chip { font-size: 0.8rem; padding: 5px 10px; }
+            .file-title { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png" class="logo" alt="Wiki's Lazy Coders Logo">
+        <div class="header-text">
+            <h1>Commons Assessment Checker</h1>
+            <small>Discover Quality, Featured & Valued Media. <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">Created by Suyash Dwivedi</a></small>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="assessment-logos">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Quality_images_logo.svg/330px-Quality_images_logo.svg.png" alt="Quality Image" title="Quality Image">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Cscr-featured.svg/120px-Cscr-featured.svg.png" alt="Featured Picture" title="Featured Picture">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Valued_image_seal.svg/250px-Valued_image_seal.svg.png" alt="Valued Image" title="Valued Image">
+        </div>
+        <button id="about-btn" onclick="openAbout()" title="About this tool">About</button>
+        <button id="sound-btn" onclick="toggleSound()" title="Turn the completion sound on or off">Sound On</button>
+        <button id="night-mode-btn" onclick="toggleNightMode()">Dark Mode</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="search-area">
+        <h2>Search for Assessed Images</h2>
+        <div class="search-container">
+            <div class="input-wrap">
+                <input type="text" id="category-input" autocomplete="off" placeholder="Enter category (e.g., Images by User:Suyash.dwivedi)">
+                <div id="suggestions" class="suggestions"></div>
+            </div>
+            <select id="depth-select">
+                <option value="0">Depth: 0 (Main category only)</option>
+                <option value="1">Depth: 1 Level</option>
+                <option value="2">Depth: 2 Levels</option>
+                <option value="3">Depth: 3 Levels</option>
+                <option value="4">Depth: 4 Levels</option>
+                <option value="5">Depth: 5 Levels</option>
+            </select>
+            <button id="search-btn" onclick="startSearch()">Check Category</button>
+            <button id="stop-btn" onclick="stopSearch()" style="display:none;">⏹ Stop</button>
+        </div>
+
+        <div class="type-filter">
+            <span class="tf-label">Show:</span>
+            <label><input type="checkbox" class="type-cb" value="QI" checked onchange="applyResultView()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Quality_images_logo.svg/330px-Quality_images_logo.svg.png" alt=""> Quality</label>
+            <label><input type="checkbox" class="type-cb" value="FP" checked onchange="applyResultView()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Cscr-featured.svg/120px-Cscr-featured.svg.png" alt=""> Featured</label>
+            <label><input type="checkbox" class="type-cb" value="VI" checked onchange="applyResultView()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Valued_image_seal.svg/250px-Valued_image_seal.svg.png" alt=""> Valued</label>
+            <span class="tf-sep"></span>
+            <span class="tf-label">Sort by date:</span>
+            <select id="sort-select" onchange="sortResults()">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+            </select>
+        </div>
+
+        <p id="status"></p>
+    </div>
+
+    <style>
+        .type-filter { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:center;
+                       margin-top:18px; font-size:0.95rem; }
+        .type-filter .tf-label { font-weight:600; opacity:0.8; }
+        .type-filter label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+        .type-filter input { width:16px; height:16px; cursor:pointer; accent-color: var(--accent-color, #3366cc); }
+        .type-filter img { height:20px; width:auto; }
+        .type-filter .tf-sep { width:1px; height:22px; background:rgba(128,128,128,0.35); }
+        #sort-select { padding:6px 10px; border-radius:8px; border:1px solid var(--accent-color,#3366cc);
+                       background:var(--card-bg,#fff); color:var(--text-color,#222); cursor:pointer; font-size:0.9rem; }
+        .summary-bar { display:none; flex-wrap:wrap; gap:10px; margin:0 0 18px; align-items:center; }
+        .sum-chip { padding:6px 14px; border-radius:20px; border:1px solid var(--accent-color, #3366cc);
+                    display:inline-flex; align-items:center; gap:6px; font-size:0.9rem;
+                    cursor:pointer; user-select:none; transition:all .15s; }
+        .sum-chip:hover { background:var(--accent-color,#3366cc); color:#fff; }
+        .sum-chip.active { background:var(--accent-color,#3366cc); color:#fff; font-weight:600; }
+        .sum-chip img { height:18px; width:auto; }
+        .input-wrap { position:relative; flex:1; min-width:220px; text-align:left; }
+        .input-wrap input { width:100%; }
+        .suggestions { display:none; position:absolute; top:100%; left:0; right:0; z-index:1500;
+                       background:var(--card-bg,#fff); color:var(--text-color,#222);
+                       border:1px solid var(--accent-color,#3366cc); border-top:none;
+                       border-radius:0 0 10px 10px; max-height:280px; overflow-y:auto;
+                       box-shadow:0 8px 24px rgba(0,0,0,0.18); text-align:left; }
+        .suggestion { padding:10px 14px; cursor:pointer; font-size:0.92rem; border-bottom:1px solid rgba(128,128,128,0.15);
+                      display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .suggestion:last-child { border-bottom:none; }
+        .suggestion:hover { background:var(--accent-color,#3366cc); color:#fff; }
+        .suggestion-count { opacity:0.6; font-size:0.8rem; white-space:nowrap; }
+        .suggestion:hover .suggestion-count { opacity:0.85; }
+    </style>
+    <div id="summary" class="summary-bar"></div>
+    <div id="results" class="results-grid"></div>
+</div>
+
+<button id="go-top" class="nav-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Go to top">&uarr;</button>
+<button id="go-bottom" class="nav-btn" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="Go to bottom">&darr;</button>
+
+<footer>
+    <p>
+        <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">Created by Suyash Dwivedi</a> | Updated on: 04/Apr/2026
+    </p>
+    <p style="margin-top: 10px; opacity: 0.7;">
+        Powered by the Wikimedia Commons API
+    </p>
+</footer>
+
+<!-- About panel -->
+<div id="about-modal" class="modal-overlay">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeAbout()" title="Close">&times;</button>
+        <h2>About this tool</h2>
+
+        <p>The Commons Assessment Checker finds which images in a Wikimedia
+        Commons category, and its subcategories, have earned one of the three
+        Commons assessments: Quality Image, Featured Picture, or Valued Image.</p>
+
+        <h3>How it works</h3>
+        <p>When a file is promoted, the assessment template adds it to a single
+        master tracking category. The tool checks each file against exactly
+        those three categories, in one batched request for up to 50 files at a
+        time. Using the exact Commons categories also avoids false positives,
+        such as counting a Wikipedia featured picture as a Commons one.</p>
+        <table class="about-table">
+            <tr><th>Award</th><th>Category checked</th></tr>
+            <tr><td>Quality Image</td><td>Category:Quality images</td></tr>
+            <tr><td>Featured Picture</td><td>Category:Featured pictures on Wikimedia Commons</td></tr>
+            <tr><td>Valued Image</td><td>Category:Valued images sorted by promotion date</td></tr>
+        </table>
+
+        <h3>Features</h3>
+        <ul>
+            <li>Category autocomplete that suggests real, non-empty categories and handles case sensitivity.</li>
+            <li>Depth control to scan from the category alone up to five levels of subcategories.</li>
+            <li>Results shown one depth level at a time, so shallow matches appear while deeper levels are still scanning.</li>
+            <li>Show filters for Quality, Featured, and Valued, plus sorting by upload date.</li>
+            <li>Stop button, completion sound (with on and off), and a dark mode.</li>
+        </ul>
+
+        <h3>Resources</h3>
+        <ul class="about-links">
+            <li><a href="https://commons.wikimedia.org/wiki/Commons:Quality_images" target="_blank">Commons: Quality images</a></li>
+            <li><a href="https://commons.wikimedia.org/wiki/Commons:Featured_pictures" target="_blank">Commons: Featured pictures</a></li>
+            <li><a href="https://commons.wikimedia.org/wiki/Commons:Valued_images" target="_blank">Commons: Valued images</a></li>
+            <li><a href="https://commons.wikimedia.org/w/api.php" target="_blank">Wikimedia Commons API</a></li>
+            <li><a href="https://meta.wikimedia.org/wiki/Wikis_Lazy_Coders" target="_blank">Wiki's Lazy Coders project</a></li>
+            <li><a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">Creator: Suyash Dwivedi</a></li>
+        </ul>
+
+        <h3>Privacy</h3>
+        <p>The tool runs entirely in your browser and talks directly to the
+        public Wikimedia Commons API. It uses no AI and stores none of your
+        searches. Only your dark mode and sound preferences are saved locally
+        in your browser.</p>
+
+        <p class="about-foot">Created by Suyash Dwivedi. Powered by the Wikimedia Commons API.</p>
+    </div>
+</div>
+
+<script>
+    // ==================================================================
+    //  Commons Assessment Checker
+    //  Detection is based on the *master tracking categories* that the
+    //  Commons assessment templates always add to a promoted file:
+    //     QI -> "Quality images"
+    //     FP -> "Featured pictures on Wikimedia Commons"
+    //     VI -> "Valued images sorted by promotion date"
+    //  For each batch of up to 50 files we ask the API which of these three
+    //  master categories each file belongs to (plus its thumbnail + uploader)
+    //  in a single request - instead of two requests per file.
+    // ==================================================================
+
+    //__CORE_START__  (everything between the CORE markers is DOM-free and unit-tested)
+    const ICON_QI = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Quality_images_logo.svg/330px-Quality_images_logo.svg.png";
+    const ICON_FP = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Cscr-featured.svg/120px-Cscr-featured.svg.png";
+    const ICON_VI = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Valued_image_seal.svg/250px-Valued_image_seal.svg.png";
+
+    const API = "https://commons.wikimedia.org/w/api.php";
+    const BATCH_SIZE = 50;   // titles per assessment request (MediaWiki max)
+
+    // The three assessment types and the single Commons category that marks
+    // each one. This is the whole detection rule - to support a renamed or new
+    // award, edit here only. (Using the exact Commons FP category is what keeps
+    // "Featured pictures on Wikipedia, <lang>" - a Wikipedia award - from
+    // being mistaken for a Commons Featured Picture.)
+    const ASSESSMENT_CONFIG = {
+        QI: { label: "Quality Image",   icon: ICON_QI, category: "Category:Quality images" },
+        FP: { label: "Featured Picture", icon: ICON_FP, category: "Category:Featured pictures on Wikimedia Commons" },
+        VI: { label: "Valued Image",    icon: ICON_VI, category: "Category:Valued images sorted by promotion date" }
+    };
+
+    // The categories we ask the API about (derived from the config above).
+    const MASTER_CATEGORIES = Object.values(ASSESSMENT_CONFIG).map(c => c.category);
+
+    let abortFlag = false;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    // Given the categories a file belongs to, return its award types e.g. ["QI","VI"].
+    function detectTypes(categoryTitles) {
+        const has = new Set(categoryTitles || []);
+        return Object.keys(ASSESSMENT_CONFIG).filter(k => has.has(ASSESSMENT_CONFIG[k].category));
+    }
+
+    // Resilient GET against the Commons API (JSON, CORS, maxlag-aware retries).
+    async function apiGet(params, retries = 4) {
+        const usp = new URLSearchParams(Object.assign({}, params, {
+            format: "json", origin: "*", maxlag: "5"
+        }));
+        const url = API + "?" + usp.toString();
+        for (let attempt = 0; attempt < retries; attempt++) {
+            if (abortFlag) return null;
+            try {
+                if (attempt > 0) await sleep(500 * attempt);
+                const resp = await fetch(url, { credentials: "omit" });
+                const text = await resp.text();
+                let data;
+                try { data = JSON.parse(text); } catch (e) { continue; }
+                if (data && data.error) {
+                    if (data.error.code === "maxlag") { await sleep(1000 * (attempt + 1)); continue; }
+                    console.warn("API error:", data.error); continue;
+                }
+                if (data && data.query) return data;
+            } catch (e) { console.error("fetch failed:", e); }
+        }
+        return null;
+    }
+
+    // Assess + fetch display data for up to 50 titles in ONE request.
+    // Returns [{ title, types, info }] for files that carry at least one award.
+    async function assessBatch(titles) {
+        const data = await apiGet({
+            action: "query",
+            titles: titles.join("|"),
+            prop: "imageinfo|categories",
+            clcategories: MASTER_CATEGORIES.join("|"),
+            cllimit: "max",
+            iiprop: "url|thumburl|user|timestamp",
+            iiurlwidth: "300"
+        });
+        const out = [];
+        if (!data || !data.query || !data.query.pages) return out;
+        for (const page of Object.values(data.query.pages)) {
+            if (page.missing !== undefined) continue;        // deleted between listing & check
+            const cats = (page.categories || []).map(c => c.title);
+            const types = detectTypes(cats);
+            if (types.length === 0) continue;                // not assessed
+            if (!page.imageinfo || !page.imageinfo[0]) continue;
+            out.push({ title: page.title, types, info: page.imageinfo[0] });
+        }
+        return out;
+    }
+    //__CORE_END__
+
+    // -------- runtime state (UI) --------
+    let totalFiles = 0, processedFiles = 0, foundCount = 0;
+    let typeCounts = { QI: 0, FP: 0, VI: 0 };
+    let isRunning = false;
+
+    // ================================ Dark mode ================================
+    function toggleNightMode() {
+        document.body.classList.toggle("dark-mode");
+        const btn = document.getElementById("night-mode-btn");
+        const isDark = document.body.classList.contains("dark-mode");
+        btn.textContent = isDark ? "Light Mode" : "Dark Mode";
+        localStorage.setItem("darkMode", isDark ? "true" : "false");
+    }
+    function loadDarkModePreference() {
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+            const btn = document.getElementById("night-mode-btn");
+            if (btn) btn.textContent = "Light Mode";
+        }
+    }
+    loadDarkModePreference();
+
+    // ---- Completion-sound on/off (remembered between visits) ----
+    let soundEnabled = localStorage.getItem("soundEnabled") !== "false";   // on by default
+    function refreshSoundButton() {
+        const btn = document.getElementById("sound-btn");
+        if (btn) btn.textContent = soundEnabled ? "Sound On" : "Sound Off";
+    }
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem("soundEnabled", soundEnabled ? "true" : "false");
+        refreshSoundButton();
+    }
+    refreshSoundButton();
+
+    // ============================ Category traversal ===========================
+    // Files are gathered breadth-first, one depth level at a time (see
+    // startSearch), so results from shallow levels show up while deeper levels
+    // are still being scanned. A visited set keeps each category to its
+    // shallowest depth and stops cross-linked or looping categories from being
+    // scanned twice.
+    async function fetchSubcategories(category) {
+        const subs = [];
+        let cont = null;
+        do {
+            const params = { action: "query", list: "categorymembers", cmtitle: category, cmtype: "subcat", cmlimit: "500" };
+            if (cont) params.cmcontinue = cont;
+            const data = await apiGet(params);
+            if (!data) break;
+            for (const m of (data.query.categorymembers || [])) subs.push(m.title);
+            cont = data.continue && data.continue.cmcontinue;
+        } while (cont && !abortFlag);
+        return subs;
+    }
+
+    async function fetchCategoryFiles(category) {
+        const files = [];
+        let cont = null;
+        do {
+            const params = { action: "query", list: "categorymembers", cmtitle: category, cmtype: "file", cmlimit: "500" };
+            if (cont) params.cmcontinue = cont;
+            const data = await apiGet(params);
+            if (!data) break;
+            for (const m of (data.query.categorymembers || [])) files.push(m.title);
+            cont = data.continue && data.continue.cmcontinue;
+        } while (cont && !abortFlag);
+        return files;
+    }
+
+    // ============================== Orchestration ==============================
+    async function startSearch() {
+        if (isRunning) return;
+        const input = document.getElementById("category-input").value.trim();
+        const depth = parseInt(document.getElementById("depth-select").value);
+        const resultsDiv = document.getElementById("results");
+        if (!input) { updateStatus("Please enter a category name."); return; }
+
+        const category = input.startsWith("Category:") ? input : "Category:" + input;
+        resultsDiv.innerHTML = "";
+        totalFiles = processedFiles = foundCount = 0;
+        typeCounts = { QI: 0, FP: 0, VI: 0 };
+        abortFlag = false;
+        setRunning(true);
+        updateSummary();
+        hideSuggestions();
+
+        const visitedCats = new Set([category]);   // categories already scanned
+        const seenFiles = new Set();               // files already assessed (dedup)
+        let categoriesScanned = 0;
+        let deepestWithResults = -1;               // deepest level that produced a result
+        const perLevel = [];                       // how many assessed images each level added
+
+        try {
+            // Work one depth level at a time so shallow-level results appear
+            // immediately, even while deeper levels are still being scanned.
+            let currentLevel = [category];
+            for (let level = 0; level <= depth && currentLevel.length && !abortFlag; level++) {
+                categoriesScanned += currentLevel.length;
+
+                // 1) Collect the new files found at this level.
+                const levelFiles = [];
+                for (const cat of currentLevel) {
+                    if (abortFlag) break;
+                    const files = await fetchCategoryFiles(cat);
+                    for (const f of files) if (!seenFiles.has(f)) { seenFiles.add(f); levelFiles.push(f); }
+                    updateStatus(`<span class="loading-spinner"></span> Level ${level} of ${depth}: reading files, ${seenFiles.size} found so far.`);
+                }
+                totalFiles = seenFiles.size;
+
+                // 2) Check those files and show any assessed ones right away.
+                const foundBefore = foundCount;
+                for (let i = 0; i < levelFiles.length && !abortFlag; i += BATCH_SIZE) {
+                    const batch = levelFiles.slice(i, i + BATCH_SIZE);
+                    const found = await assessBatch(batch);
+                    for (const item of found) {
+                        foundCount++;
+                        item.types.forEach(t => { if (typeCounts[t] !== undefined) typeCounts[t]++; });
+                        displayImage(item.title, item.types, item.info);
+                    }
+                    processedFiles += batch.length;
+                    updateSummary();
+                    applyResultView();   // keep new cards in sync with the filter and sort
+                    updateStatus(`<span class="loading-spinner"></span> Level ${level} of ${depth}: checked ${processedFiles} of ${totalFiles} files, found ${foundCount} so far.`);
+                }
+                const foundThisLevel = foundCount - foundBefore;
+                perLevel.push({ level, found: foundThisLevel });
+                if (foundThisLevel > 0) deepestWithResults = level;
+
+                // 3) Discover the next level's subcategories (unless at max depth).
+                if (level < depth && !abortFlag) {
+                    const next = [];
+                    for (const cat of currentLevel) {
+                        if (abortFlag) break;
+                        const subs = await fetchSubcategories(cat);
+                        for (const s of subs) if (!visitedCats.has(s)) { visitedCats.add(s); next.push(s); }
+                    }
+                    currentLevel = next;
+                } else {
+                    currentLevel = [];
+                }
+            }
+
+            // If the user picked a deeper level than actually held any results,
+            // reassure them the shallower results are complete and correct.
+            let note = "";
+            if (depth > 0 && deepestWithResults >= 0 && deepestWithResults < depth) {
+                note = ` All results came from level ${deepestWithResults} and above; deeper levels had nothing new to add.`;
+            }
+
+            // A breakdown of how many assessed images were found at each level.
+            const hits = perLevel.filter(x => x.found > 0);
+            const breakdown = hits.length
+                ? " Found by level: " + hits.map(x => `level ${x.level} = ${x.found}`).join(", ") + "."
+                : "";
+
+            if (abortFlag) {
+                finishStatus(`Stopped. Found <strong>${foundCount}</strong> assessed image${foundCount !== 1 ? "s" : ""} in ${processedFiles} of ${totalFiles} files checked.${breakdown}`);
+            } else if (foundCount === 0) {
+                finishStatus(`No assessed images found in ${categoriesScanned} categor${categoriesScanned > 1 ? "ies" : "y"} (${totalFiles} files checked).`);
+            } else {
+                finishStatus(`Done. Found <strong>${foundCount}</strong> assessed image${foundCount > 1 ? "s" : ""} in ${totalFiles} files across ${categoriesScanned} categor${categoriesScanned > 1 ? "ies" : "y"}.${note}${breakdown}`);
+                playReadyChime();
+            }
+        } catch (error) {
+            console.error(error);
+            finishStatus("Something went wrong while fetching data. Please check the category name and try again.");
+        } finally {
+            setRunning(false);
+        }
+    }
+
+    function stopSearch() { abortFlag = true; updateStatus("Stopping."); }
+
+    // A short 3-note chime to signal the results are ready (Web Audio, no file).
+    function playReadyChime() {
+        try {
+            if (!soundEnabled) return;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            [523.25, 659.25, 783.99].forEach((freq, i) => {   // C5, E5, G5
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = "sine"; osc.frequency.value = freq;
+                osc.connect(gain); gain.connect(ctx.destination);
+                const t = ctx.currentTime + i * 0.12;
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+                osc.start(t); osc.stop(t + 0.32);
+            });
+        } catch (e) { /* audio not available in this browser */ }
+    }
+
+    // ================================ Rendering ================================
+    function displayImage(title, types, info) {
+        const resultsDiv = document.getElementById("results");
+        const card = document.createElement("div");
+        card.className = "image-card";
+        card.dataset.types = types.join(" ");
+        card.dataset.ts = String(new Date(info.timestamp).getTime() || 0);   // for date sorting
+
+        let iconsHtml = "";
+        if (types.includes("QI")) iconsHtml += `<img src="${ICON_QI}" title="Quality Image" alt="QI">`;
+        if (types.includes("FP")) iconsHtml += `<img src="${ICON_FP}" title="Featured Picture" alt="FP">`;
+        if (types.includes("VI")) iconsHtml += `<img src="${ICON_VI}" title="Valued Image" alt="VI">`;
+
+        const uploadDate = new Date(info.timestamp).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        const userUrl = `https://commons.wikimedia.org/wiki/User:${encodeURIComponent(info.user)}`;
+
+        card.innerHTML = `
+            <div class="assessment-icons">${iconsHtml}</div>
+            <div class="thumb-container">
+                <a href="${info.descriptionurl}" target="_blank">
+                    <img src="${info.thumburl || info.url}" alt="Image thumbnail" loading="lazy">
+                </a>
+            </div>
+            <div class="info-pane">
+                <a href="${info.descriptionurl}" target="_blank" class="file-title">${title.replace("File:", "")}</a>
+                <div class="meta-data">
+                    Uploader: <a href="${userUrl}" target="_blank">${info.user}</a><br>
+                    Uploaded: <strong>${uploadDate}</strong>
+                </div>
+            </div>`;
+        resultsDiv.appendChild(card);
+    }
+
+    // ============================== UI helpers ================================
+    function updateStatus(html) { document.getElementById("status").innerHTML = html; }
+    function finishStatus(html) { updateStatus(html); updateSummary(); }
+
+    function setRunning(v) {
+        isRunning = v;
+        document.getElementById("search-btn").disabled = v;
+        const stop = document.getElementById("stop-btn");
+        if (stop) stop.style.display = v ? "inline-block" : "none";
+    }
+
+    function updateSummary() {
+        const bar = document.getElementById("summary");
+        if (!bar) return;
+        if (foundCount === 0 && !isRunning) { bar.style.display = "none"; bar.innerHTML = ""; return; }
+        bar.style.display = "flex";
+        const sel = getSelectedTypes();
+        const allActive = sel.length === 3;
+        const chip = (key, label, count) => {
+            const active = (key === "ALL") ? allActive : (sel.length === 1 && sel[0] === key);
+            const icon = (key === "ALL") ? "" : `<img src="${ASSESSMENT_CONFIG[key].icon}" alt=""> `;
+            return `<span class="sum-chip${active ? " active" : ""}" onclick="filterByChip('${key}')" title="Show only ${label.toLowerCase()}">`
+                + `${icon}${label}: <strong>${count}</strong></span>`;
+        };
+        bar.innerHTML =
+            chip("ALL", "All", foundCount)
+            + chip("QI", "Quality", typeCounts.QI)
+            + chip("FP", "Featured", typeCounts.FP)
+            + chip("VI", "Valued", typeCounts.VI);
+    }
+
+    // Clicking a summary count filters the grid to just that award (or All).
+    function filterByChip(key) {
+        document.querySelectorAll(".type-cb").forEach(cb => {
+            cb.checked = (key === "ALL") ? true : (cb.value === key);
+        });
+        applyResultView();
+    }
+
+    // Which award types the user wants to see (the "Show:" checkboxes).
+    function getSelectedTypes() {
+        return Array.from(document.querySelectorAll(".type-cb"))
+            .filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    // Show only the result cards whose award(s) are currently selected.
+    function applyTypeFilter() {
+        const selected = getSelectedTypes();
+        document.querySelectorAll("#results .image-card").forEach(card => {
+            const types = (card.dataset.types || "").split(" ");
+            card.style.display = types.some(t => selected.includes(t)) ? "" : "none";
+        });
+    }
+
+    // Re-order the result cards by upload date (newest or oldest first).
+    function sortResults() {
+        const results = document.getElementById("results");
+        const sel = document.getElementById("sort-select");
+        const mode = sel ? sel.value : "newest";
+        const cards = Array.from(results.querySelectorAll(".image-card"));
+        cards.sort((a, b) => {
+            const ta = Number(a.dataset.ts) || 0, tb = Number(b.dataset.ts) || 0;
+            return mode === "oldest" ? ta - tb : tb - ta;
+        });
+        cards.forEach(c => results.appendChild(c));   // re-append in the new order
+    }
+
+    // Apply the type filter and date sort, then refresh the summary highlight.
+    function applyResultView() { applyTypeFilter(); sortResults(); updateSummary(); }
+
+    // ===================== Category autocomplete =====================
+    // A single combined query (generator=search + prop=categoryinfo) searches
+    // Commons categories AND reads each one's content count in parallel, so we
+    // can suggest only REAL, non-empty categories. This fixes the case gotcha
+    // (typing "madhya" suggests "Madhya Pradesh") and hides junk like the empty
+    // "Madhyapradesh". It is a plain database search - NOT any AI.
+    const _catInput = document.getElementById("category-input");
+    const _suggestBox = document.getElementById("suggestions");
+    let _suggestTimer = null, _suggestSeq = 0;
+
+    _catInput.addEventListener("input", () => {
+        const q = _catInput.value.trim();
+        clearTimeout(_suggestTimer);
+        if (q.length < 2) { hideSuggestions(); return; }
+        _suggestTimer = setTimeout(() => fetchSuggestions(q), 180);   // debounce
+    });
+    _catInput.addEventListener("blur", () => setTimeout(hideSuggestions, 150));
+
+    async function fetchSuggestions(q) {
+        const seq = ++_suggestSeq;
+        const usp = new URLSearchParams({
+            action: "query", generator: "search",
+            gsrsearch: q, gsrnamespace: "14", gsrlimit: "15",
+            prop: "categoryinfo", format: "json", origin: "*"
+        });
+        try {
+            const resp = await fetch(API + "?" + usp.toString(), { credentials: "omit" });
+            const data = await resp.json();
+            if (seq !== _suggestSeq) return;         // a newer keystroke superseded this one
+            const pages = (data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+            const items = pages
+                .map(p => {
+                    const ci = p.categoryinfo || {};
+                    return { title: p.title, size: ci.size || 0, files: ci.files || 0, subcats: ci.subcats || 0, index: p.index };
+                })
+                .filter(x => x.size > 0)             // only categories that actually exist with content
+                .sort((a, b) => a.index - b.index)  // preserve search-relevance order
+                .slice(0, 8);
+            showSuggestions(items);
+        } catch (e) { hideSuggestions(); }
+    }
+
+    function showSuggestions(items) {
+        _suggestBox.innerHTML = "";
+        if (!items.length) { hideSuggestions(); return; }
+        items.forEach(it => {
+            const name = it.title.replace(/^Category:/, "");
+            const div = document.createElement("div");
+            div.className = "suggestion";
+            const label = document.createElement("span");
+            label.textContent = name;
+            const count = document.createElement("span");
+            count.className = "suggestion-count";
+            // Show the most relevant count for picking a category to scan:
+            // number of image files, or subcategories for a container category.
+            count.textContent = it.files > 0
+                ? it.files.toLocaleString() + " files"
+                : (it.subcats > 0 ? it.subcats.toLocaleString() + " subcategories" : it.size.toLocaleString() + " items");
+            div.appendChild(label);
+            div.appendChild(count);
+            // mousedown (not click) so it fires before the input's blur hides the list
+            div.addEventListener("mousedown", e => { e.preventDefault(); _catInput.value = name; hideSuggestions(); });
+            _suggestBox.appendChild(div);
+        });
+        _suggestBox.style.display = "block";
+    }
+    function hideSuggestions() { _suggestBox.style.display = "none"; }
+
+    // Enter key triggers search.
+    _catInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") { hideSuggestions(); startSearch(); }
+    });
+
+    // ================================ About panel ================================
+    function openAbout() { document.getElementById("about-modal").style.display = "flex"; }
+    function closeAbout() { document.getElementById("about-modal").style.display = "none"; }
+    document.getElementById("about-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeAbout();          // click the dark backdrop to close
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeAbout();
+    });
+</script>
+
+</body>
+</html>
+
